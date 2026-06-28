@@ -200,6 +200,7 @@
         <button id="sellBtn">Sell</button>
       </div>
       <button class="btn" id="waveBtn">Start Wave ▶</button>
+      <button class="btn alt" id="clearBtn">Clear Towers ↺</button>
       <button class="btn alt" id="speedBtn">Speed: 1×</button>
       <button class="btn alt" id="themeBtn">Theme: Neon</button>
       <div class="tip" id="tip"></div>
@@ -277,7 +278,7 @@ function applyTheme(){ document.body.classList.toggle('indie',theme==='indie');
   $('themeBtn').textContent='Theme: '+(theme==='neon'?'Neon':'Indie'); }
 
 let G; // game state
-let tutorialSeen=false; // show the guided run only once per page load
+let tutorialSeen=(()=>{try{return localStorage.getItem('qs_tut_seen')==='1';}catch(e){return false;}})(); // persisted — guided run shows only once ever
 const TUT_FROST=[3,2], TUT_CRUSHER=[4,2]; // suggested tutorial tiles (empty, near start)
 
 function newGame(){
@@ -298,7 +299,7 @@ function newGame(){
 function startTutorial(){
   // skip the draft on the very first run; hand the player a fixed, friendly loadout
   G.drafted=['frost','crusher','spark'];
-  G.energy=160; G.phase='build'; $('waveBtn').disabled=true;
+  G.energy=160; G.phase='build'; $('waveBtn').disabled=false; // non-blocking: wave can start anytime
   refreshShop(); updateHUD();
   tutStep(1);
 }
@@ -331,7 +332,7 @@ function tutAdvance(action){
     $('coachStep').textContent="Go!"; }
 }
 function tutFinish(){
-  tutorialSeen=true; G.tut=0; clearPulse();
+  tutorialSeen=true; try{localStorage.setItem('qs_tut_seen','1');}catch(e){} G.tut=0; clearPulse();
   $('coach').style.display='none';
   A('tutorial_complete',{game:'quillstorm'});
 }
@@ -343,6 +344,7 @@ function pulseShop(key){
   [...$('shop').children].forEach(ch=>{ if(ch.querySelector('.nm')?.textContent===TOWERS[key].name) ch.classList.add('pulse'); });
 }
 $('coachSkip').onclick=()=>{ tutFinish(); if(G.phase==='build'){ $('waveBtn').disabled=false; } tip('Tutorial skipped. Build and start the wave.'); };
+$('clearBtn').onclick=()=>{ if(!G||G.over) return; if(G.phase==='wave'){ tip('Clear towers during Build, not mid-wave.'); return; } let refund=0; for(const t of G.towers) refund+=t.spent; G.energy+=refund; G.towers=[]; selectTower(null); $('selActions').style.display='none'; if(G.tut){ tutFinish(); } updateHUD(); refreshShop(); tip('Towers cleared — Energy refunded.'); };
 
 // ---- TOWER DRAFT: pick 3 of 5 towers for this run ----
 function startDraft(){
