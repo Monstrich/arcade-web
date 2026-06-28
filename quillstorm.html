@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quillstorm — Prototype</title>
+<style>
+  :root{
+    --bg:#0e1320; --panel:#171f33; --ink:#e8edf7; --muted:#8a97b3;
+    --frost:#4fc3f7; --spark:#ffd54f; --crusher:#ef5350; --amp:#ab47bc; --prism:#eceff1;
+    --accent:#3ddc97; --grid:#1c2740; --path:#243152;
+    --btnAlt:#26334f; --card:#10182a; --cardBorder:#26334f; --cardSel:#14241d; --onAccent:#06231a;
+  }
+  body.indie{
+    --bg:#fff3dc; --panel:#ffffff; --ink:#3b2a20; --muted:#9c8466;
+    --accent:#e5446d; --grid:#f7e4be; --path:#ecca97;
+    --btnAlt:#f4dcb0; --card:#fff8ea; --cardBorder:#e7cfa1; --cardSel:#fde2c0; --onAccent:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  body{background-image:radial-gradient(rgba(120,150,200,.06) 1.3px,transparent 1.4px);background-size:15px 15px;background-attachment:fixed;}
+  body.indie{background-image:radial-gradient(rgba(229,68,109,.07) 1.3px,transparent 1.4px),repeating-linear-gradient(45deg,rgba(242,165,22,.045) 0 10px,transparent 10px 20px);background-attachment:fixed;}
+  .deco{display:none;}  /* top banner removed per design; art now only sprinkled in background */
+  .sprinkle{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .spr{position:absolute;line-height:0;}
+  .spr svg{display:block;width:100%;height:auto;}
+  .sprinkle-neon{color:var(--accent);}
+  .sprinkle-indie{display:none;}
+  body.indie .sprinkle-neon{display:none;} body.indie .sprinkle-indie{display:block;}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px;position:relative;z-index:1;}
+  h1{font-size:18px;margin:0 0 2px;letter-spacing:.5px;}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:12px;}
+  .hud{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--panel);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px;}
+  .hud b{font-weight:700;}
+  .stat .lab{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;display:block;}
+  .game{display:flex;gap:14px;flex-wrap:wrap;}
+  .canvas-wrap{position:relative;flex:0 0 auto;}
+  canvas{background:var(--grid);border-radius:10px;touch-action:none;cursor:pointer;display:block;}
+  .coach{position:absolute;left:12px;right:12px;bottom:12px;display:none;background:rgba(20,28,46,.96);
+    border:1px solid #2c3b5e;border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;
+    box-shadow:0 6px 22px rgba(0,0,0,.45);animation:coachIn .25s ease;}
+  @keyframes coachIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .coach-txt{font-size:13.5px;line-height:1.45;}
+  .coach-txt b{color:var(--accent);}
+  .coach-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+  .coach-step{font-size:11px;color:var(--muted);letter-spacing:.5px;}
+  #coachSkip{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;}
+  #coachSkip:hover{color:var(--ink);}
+  .pulse{animation:pulse 1.1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(61,220,151,.55);}50%{box-shadow:0 0 0 7px rgba(61,220,151,0);}}
+  .side{flex:1 1 220px;min-width:220px;}
+  .shop{display:grid;grid-template-columns:1fr;gap:8px;}
+  .tw{display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid transparent;border-radius:9px;padding:8px 10px;cursor:pointer;transition:border-color .12s,transform .06s;}
+  .tw:hover{transform:translateY(-1px);}
+  .tw.sel{border-color:var(--accent);}
+  .tw.cant{opacity:.45;cursor:not-allowed;}
+  .chip{width:26px;height:26px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;}
+  .tw .nm{font-weight:600;font-size:13px;}
+  .tw .ds{color:var(--muted);font-size:11px;line-height:1.25;}
+  .tw .pr{margin-left:auto;font-weight:700;font-size:13px;color:var(--accent);}
+  .btn{display:block;width:100%;padding:11px;border:0;border-radius:9px;background:var(--accent);color:var(--onAccent);font-weight:800;font-size:15px;cursor:pointer;margin-top:10px;letter-spacing:.3px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.alt{background:var(--btnAlt);color:var(--ink);}
+  .log{background:var(--panel);border-radius:9px;padding:10px;margin-top:10px;font-size:12px;color:var(--muted);min-height:54px;line-height:1.5;}
+  .legend{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6;}
+  .legend b{color:var(--ink);}
+  .overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,11,20,.9);z-index:6;}
+  .overlay .box{background:var(--panel);padding:22px 26px;border-radius:14px;max-width:520px;text-align:center;}
+  .overlay h2{margin:.1em 0 .2em;font-size:22px;}
+  .overlay .hint{color:var(--muted);font-size:12px;margin-bottom:16px;}
+  .draft-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .draft-card{background:var(--card);border:2px solid var(--cardBorder);border-radius:10px;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color .12s,transform .06s;}
+  .draft-card:hover{transform:translateY(-2px);}
+  .draft-card.sel{border-color:var(--accent);background:var(--cardSel);}
+  .draft-card .nm{font-weight:700;font-size:14px;}
+  .draft-card .ds{color:var(--muted);font-size:11px;line-height:1.3;}
+  .banner{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,11,20,.82);z-index:5;}
+  .banner .card{background:var(--panel);padding:28px 34px;border-radius:14px;text-align:center;max-width:340px;}
+  .banner h2{margin:.2em 0;font-size:26px;}
+  .banner p{color:var(--muted);font-size:13px;line-height:1.5;}
+  .tip{font-size:12px;color:var(--spark);min-height:16px;margin-top:6px;}
+  .sel-actions{display:none;gap:8px;margin-top:10px;}
+  .sel-actions button{flex:1;padding:9px;border:0;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;}
+  #upBtn{background:var(--frost);color:#04222e;}
+  #sellBtn{background:#3a2530;color:#ffb4b4;}
+</style>
+</head>
+<body>
+<div class="sprinkle sprinkle-neon" aria-hidden="true">
+  <span class="spr" style="top:7%;left:3%;width:26px;opacity:.4;transform:rotate(-8deg)"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:5%;right:4%;width:36px;opacity:.32"><svg viewBox="0 0 34 16"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="2" y1="8" x2="14" y2="8"/><line x1="18" y1="4" x2="30" y2="6"/><line x1="18" y1="12" x2="30" y2="10"/></g></svg></span>
+  <span class="spr" style="top:28%;left:2%;width:30px;opacity:.3"><svg viewBox="0 0 30 14"><circle cx="5" cy="7" r="4" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><circle cx="24" cy="7" r="1.6" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:60%;right:2%;width:22px;opacity:.4;transform:rotate(12deg)"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="bottom:10%;left:5%;width:36px;opacity:.3;transform:scaleX(-1)"><svg viewBox="0 0 34 16"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="2" y1="8" x2="14" y2="8"/><line x1="18" y1="4" x2="30" y2="6"/><line x1="18" y1="12" x2="30" y2="10"/></g></svg></span>
+  <span class="spr" style="bottom:8%;right:6%;width:26px;opacity:.38"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:44%;left:4%;width:18px;opacity:.3"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:75%;right:4%;width:30px;opacity:.28"><svg viewBox="0 0 30 14"><circle cx="5" cy="7" r="4" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><circle cx="24" cy="7" r="1.6" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:17%;right:9%;width:20px;opacity:.32;transform:rotate(-10deg)"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:90%;left:10%;width:34px;opacity:.26"><svg viewBox="0 0 34 16"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="2" y1="8" x2="14" y2="8"/><line x1="18" y1="4" x2="30" y2="6"/><line x1="18" y1="12" x2="30" y2="10"/></g></svg></span>
+  <span class="spr" style="top:38%;right:8%;width:22px;opacity:.3"><svg viewBox="0 0 24 24"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1z" fill="currentColor"/></svg></span>
+  <span class="spr" style="top:88%;right:10%;width:30px;opacity:.26"><svg viewBox="0 0 30 14"><circle cx="5" cy="7" r="4" fill="currentColor"/><circle cx="16" cy="7" r="2.6" fill="currentColor"/><circle cx="24" cy="7" r="1.6" fill="currentColor"/></svg></span>
+</div>
+<div class="sprinkle sprinkle-indie" aria-hidden="true">
+  <span class="spr" style="top:6%;left:3%;width:32px;opacity:.6;transform:rotate(-8deg)"><svg viewBox="0 0 40 40"><g transform="translate(20,30)"><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(34)"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(-34)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(66)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(-66)"/><circle r="3.4" fill="#fff7e9" stroke="#3b2a20" stroke-width="1"/></g></svg></span>
+  <span class="spr" style="top:5%;right:4%;width:28px;opacity:.6"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="3.4" fill="#e5446d"/><circle cx="15" cy="5" r="2.2" fill="#16a6a6"/><circle cx="15" cy="25" r="2.2" fill="#16a6a6"/><circle cx="5" cy="15" r="2.2" fill="#16a6a6"/><circle cx="25" cy="15" r="2.2" fill="#16a6a6"/><circle cx="8" cy="8" r="1.8" fill="#f2a516"/><circle cx="22" cy="8" r="1.8" fill="#f2a516"/><circle cx="8" cy="22" r="1.8" fill="#f2a516"/><circle cx="22" cy="22" r="1.8" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:28%;left:2%;width:24px;opacity:.55"><svg viewBox="0 0 30 40"><path d="M8 2 q18 2 16 20 q-2 14 -16 14 q-9 0 -9 -10 q0 -8 8 -8 q5 0 5 5" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="22" r="2.4" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:60%;right:2%;width:32px;opacity:.55;transform:rotate(8deg)"><svg viewBox="0 0 40 40"><g transform="translate(20,30)"><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(34)"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(-34)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(66)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(-66)"/><circle r="3.4" fill="#fff7e9" stroke="#3b2a20" stroke-width="1"/></g></svg></span>
+  <span class="spr" style="bottom:10%;left:5%;width:24px;opacity:.55;transform:scaleX(-1)"><svg viewBox="0 0 30 40"><path d="M8 2 q18 2 16 20 q-2 14 -16 14 q-9 0 -9 -10 q0 -8 8 -8 q5 0 5 5" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="22" r="2.4" fill="#f2a516"/></svg></span>
+  <span class="spr" style="bottom:8%;right:6%;width:28px;opacity:.6"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="3.4" fill="#e5446d"/><circle cx="15" cy="5" r="2.2" fill="#16a6a6"/><circle cx="15" cy="25" r="2.2" fill="#16a6a6"/><circle cx="5" cy="15" r="2.2" fill="#16a6a6"/><circle cx="25" cy="15" r="2.2" fill="#16a6a6"/><circle cx="8" cy="8" r="1.8" fill="#f2a516"/><circle cx="22" cy="8" r="1.8" fill="#f2a516"/><circle cx="8" cy="22" r="1.8" fill="#f2a516"/><circle cx="22" cy="22" r="1.8" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:44%;left:4%;width:22px;opacity:.5"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="3.4" fill="#e5446d"/><circle cx="15" cy="5" r="2.2" fill="#16a6a6"/><circle cx="15" cy="25" r="2.2" fill="#16a6a6"/><circle cx="5" cy="15" r="2.2" fill="#16a6a6"/><circle cx="25" cy="15" r="2.2" fill="#16a6a6"/></svg></span>
+  <span class="spr" style="top:75%;right:4%;width:24px;opacity:.5"><svg viewBox="0 0 30 40"><path d="M8 2 q18 2 16 20 q-2 14 -16 14 q-9 0 -9 -10 q0 -8 8 -8 q5 0 5 5" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="22" r="2.4" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:17%;right:9%;width:24px;opacity:.55;transform:rotate(8deg)"><svg viewBox="0 0 40 40"><g transform="translate(20,30)"><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(34)"/><ellipse cx="0" cy="-10" rx="3.4" ry="10" fill="#f2a516" transform="rotate(-34)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(66)"/><ellipse cx="0" cy="-9" rx="3" ry="8.5" fill="#e5446d" transform="rotate(-66)"/><circle r="3.4" fill="#fff7e9" stroke="#3b2a20" stroke-width="1"/></g></svg></span>
+  <span class="spr" style="top:90%;left:10%;width:26px;opacity:.55"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="3.4" fill="#e5446d"/><circle cx="15" cy="5" r="2.2" fill="#16a6a6"/><circle cx="15" cy="25" r="2.2" fill="#16a6a6"/><circle cx="5" cy="15" r="2.2" fill="#16a6a6"/><circle cx="25" cy="15" r="2.2" fill="#16a6a6"/><circle cx="8" cy="8" r="1.8" fill="#f2a516"/><circle cx="22" cy="22" r="1.8" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:38%;right:8%;width:24px;opacity:.5"><svg viewBox="0 0 30 40"><path d="M8 2 q18 2 16 20 q-2 14 -16 14 q-9 0 -9 -10 q0 -8 8 -8 q5 0 5 5" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="22" r="2.4" fill="#f2a516"/></svg></span>
+  <span class="spr" style="top:88%;right:10%;width:26px;opacity:.55"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="3.4" fill="#e5446d"/><circle cx="15" cy="5" r="2.2" fill="#16a6a6"/><circle cx="15" cy="25" r="2.2" fill="#16a6a6"/><circle cx="5" cy="15" r="2.2" fill="#16a6a6"/><circle cx="25" cy="15" r="2.2" fill="#16a6a6"/></svg></span>
+</div>
+<div class="wrap">
+  <h1>QUILLSTORM <span style="color:var(--muted);font-weight:400;font-size:13px;">— synergy prototype</span></h1>
+  <div class="sub">Towers are weak alone. Chain their effects: <b style="color:var(--frost)">Chill</b> → <b style="color:var(--crusher)">Crush</b>, <b style="color:var(--spark)">Charge</b> → <b style="color:var(--prism)">Prism chain</b>, and stack both to <b style="color:var(--accent)">Shatter</b>.</div>
+
+  <div class="deco">
+    <svg class="deco-neon" viewBox="0 0 480 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round" fill="none">
+        <line x1="2" y1="22" x2="70" y2="22" stroke-width="3"/>
+        <line x1="10" y1="11" x2="64" y2="16" stroke-width="2"/>
+        <line x1="10" y1="33" x2="64" y2="28" stroke-width="2"/>
+        <line x1="2" y1="4" x2="56" y2="10" stroke-width="1.5" opacity=".55"/>
+        <line x1="2" y1="40" x2="56" y2="34" stroke-width="1.5" opacity=".55"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="92" cy="22" r="5"/><circle cx="110" cy="22" r="4"/><circle cx="126" cy="22" r="3"/><circle cx="140" cy="22" r="2.2"/><circle cx="151" cy="22" r="1.4"/>
+      </g>
+      <path d="M240 3 l4.5 12.5 11 -6 -4.5 12 12.5 1 -9 8.5 9 8.5 -12.5 1 4.5 12 -11 -6 -4.5 12.5 -4.5 -12.5 -11 6 4.5 -12 -12.5 -1 9 -8.5 -9 -8.5 12.5 -1 -4.5 -12 11 6z" fill="currentColor"/>
+      <g fill="currentColor">
+        <circle cx="388" cy="22" r="5"/><circle cx="370" cy="22" r="4"/><circle cx="354" cy="22" r="3"/><circle cx="340" cy="22" r="2.2"/><circle cx="329" cy="22" r="1.4"/>
+      </g>
+      <g stroke="currentColor" stroke-linecap="round" fill="none">
+        <line x1="478" y1="22" x2="410" y2="22" stroke-width="3"/>
+        <line x1="470" y1="11" x2="416" y2="16" stroke-width="2"/>
+        <line x1="470" y1="33" x2="416" y2="28" stroke-width="2"/>
+        <line x1="478" y1="4" x2="424" y2="10" stroke-width="1.5" opacity=".55"/>
+        <line x1="478" y1="40" x2="424" y2="34" stroke-width="1.5" opacity=".55"/>
+      </g>
+    </svg>
+    <svg class="deco-indie" viewBox="0 0 480 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g transform="translate(60,34)">
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516"/>
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516" transform="rotate(34)"/>
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516" transform="rotate(-34)"/>
+        <ellipse cx="0" cy="-11" rx="3.4" ry="10" fill="#e5446d" transform="rotate(66)"/>
+        <ellipse cx="0" cy="-11" rx="3.4" ry="10" fill="#e5446d" transform="rotate(-66)"/>
+        <circle r="4" fill="#fff7e9" stroke="#3b2a20" stroke-width="1.2"/>
+      </g>
+      <g fill="#8e44ad"><circle cx="112" cy="22" r="2.4"/><circle cx="126" cy="22" r="2.4"/><circle cx="140" cy="22" r="2.4"/></g>
+      <g transform="translate(196,4)">
+        <ellipse cx="20" cy="24" rx="20" ry="13" fill="#16a6a6"/>
+        <rect x="7" y="32" width="5" height="8" rx="2" fill="#16a6a6"/>
+        <rect x="16" y="34" width="5" height="6" rx="2" fill="#16a6a6"/>
+        <rect x="25" y="34" width="5" height="6" rx="2" fill="#16a6a6"/>
+        <rect x="33" y="32" width="5" height="8" rx="2" fill="#16a6a6"/>
+        <circle cx="41" cy="17" r="11" fill="#16a6a6"/>
+        <path d="M49 18 q8 2 6 12 q-1 5 -5 4" stroke="#16a6a6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="35" cy="15" r="6" fill="#0e8f8f"/>
+        <circle cx="45" cy="14" r="1.6" fill="#fff7e9"/>
+        <circle cx="13" cy="20" r="1.8" fill="#f2a516"/><circle cx="21" cy="16" r="1.8" fill="#e5446d"/><circle cx="28" cy="20" r="1.8" fill="#fff7e9"/>
+      </g>
+      <g fill="#8e44ad"><circle cx="300" cy="22" r="2.4"/><circle cx="314" cy="22" r="2.4"/><circle cx="328" cy="22" r="2.4"/></g>
+      <g transform="translate(420,34)">
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516"/>
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516" transform="rotate(34)"/>
+        <ellipse cx="0" cy="-12" rx="4" ry="12" fill="#f2a516" transform="rotate(-34)"/>
+        <ellipse cx="0" cy="-11" rx="3.4" ry="10" fill="#e5446d" transform="rotate(66)"/>
+        <ellipse cx="0" cy="-11" rx="3.4" ry="10" fill="#e5446d" transform="rotate(-66)"/>
+        <circle r="4" fill="#fff7e9" stroke="#3b2a20" stroke-width="1.2"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><span class="lab">Energy</span><b id="hEnergy">0</b></div>
+    <div class="stat"><span class="lab">Lives</span><b id="hLives">0</b></div>
+    <div class="stat"><span class="lab">Wave</span><b id="hWave">0 / 15</b></div>
+    <div class="stat"><span class="lab">Enemies</span><b id="hEnemies">0</b></div>
+    <div class="stat"><span class="lab">Adapting to</span><b id="hAdapt" style="color:#ef5350">—</b></div>
+    <div class="stat" style="margin-left:auto;"><span class="lab">Status</span><b id="hPhase">Build</b></div>
+  </div>
+
+  <div class="game">
+    <div class="canvas-wrap">
+      <canvas id="cv" width="660" height="440"></canvas>
+      <div id="coach" class="coach">
+        <div class="coach-txt" id="coachTxt"></div>
+        <div class="coach-row"><span class="coach-step" id="coachStep"></span><button id="coachSkip">Skip tutorial</button></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="shop" id="shop"></div>
+      <div class="sel-actions" id="selActions">
+        <button id="upBtn">Upgrade</button>
+        <button id="sellBtn">Sell</button>
+      </div>
+      <button class="btn" id="waveBtn">Start Wave ▶</button>
+      <button class="btn alt" id="speedBtn">Speed: 1×</button>
+      <button class="btn alt" id="themeBtn">Theme: Neon</button>
+      <div class="tip" id="tip"></div>
+      <div class="log" id="log">Pick a tower, click an empty tile to place it, then start the wave.</div>
+      <div class="legend">
+        <b>Synergies:</b><br>
+        • Frost slows + adds Chill (damage taken ↑).<br>
+        • Crusher hits Chilled enemies far harder.<br>
+        • Spark adds Charge; Prism chains to every status-carrying enemy.<br>
+        • 3 Chill + 3 Charge = <b style="color:var(--accent)">Shatter</b> (AoE burst).<br>
+        • <b style="color:var(--amp)">Amp</b> boosts all towers in its aura (no range of its own).<br>
+        • <b style="color:var(--crusher)">Shielded</b> foes are immune until any status lands.<br>
+        <br><b>Your two unique hooks:</b><br>
+        • <b style="color:var(--accent)">Draft</b> — each run gives a different 3-tower loadout, so no two games play the same.<br>
+        • <b style="color:#ef5350">Adapting enemies</b> — lean on one tower too hard and foes build resistance to it (see HUD). Keep switching combos.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="draftOverlay"><div class="box">
+  <h2>Draft your loadout</h2>
+  <div class="hint">Every run you get a different set of towers — pick 3 of these 4 and build your combo around what you drew. (Amp is the support glue; the rest define your strategy.)</div>
+  <div class="draft-grid" id="draftGrid"></div>
+  <button class="btn" id="draftConfirm" style="margin-top:16px;" disabled>Pick 3 towers</button>
+</div></div>
+
+<div class="banner" id="banner"><div class="card">
+  <h2 id="bTitle"></h2><p id="bText"></p>
+  <button class="btn" id="bBtn" style="margin-top:16px;">Play again</button>
+</div></div>
+
+<!-- shared layers (present in the app; harmless 404 if you open this file standalone) -->
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="ads.js"></script>
+<script>
+(()=>{
+const TILE=44, COLS=15, ROWS=10;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+// safe analytics helper — no-ops if the analytics layer isn't loaded (standalone)
+function A(ev,p){ try{ if(window.Analytics) Analytics.track(ev,p||{}); }catch(e){} }
+
+// ---- Path (grid cells, S-shape) ----
+const pathCells=[];
+(function buildPath(){
+  let r=1;
+  // left->right on r=1
+  for(let c=0;c<=12;c++) pathCells.push([c,1]);
+  for(let rr=2;rr<=4;rr++) pathCells.push([12,rr]);
+  for(let c=12;c>=2;c--) pathCells.push([c,4]);
+  for(let rr=5;rr<=7;rr++) pathCells.push([2,rr]);
+  for(let c=2;c<=14;c++) pathCells.push([c,7]);
+})();
+const pathSet=new Set(pathCells.map(c=>c[0]+','+c[1]));
+const waypoints=pathCells.map(([c,r])=>({x:c*TILE+TILE/2,y:r*TILE+TILE/2}));
+
+// ---- Tower definitions ----
+const TOWERS={
+  frost:{name:'Frost',color:'#4fc3f7',cost:40,dmg:2,rate:1.0,range:2.5,desc:'Slow + Chill stacks'},
+  spark:{name:'Spark',color:'#ffd54f',cost:30,dmg:4,rate:2.5,range:2.0,desc:'Charge stacks, fast'},
+  crusher:{name:'Crusher',color:'#ef5350',cost:70,dmg:30,rate:0.5,range:2.0,desc:'Heavy, +vs Chilled'},
+  amp:{name:'Amp',color:'#ab47bc',cost:60,dmg:0,rate:0,range:1.5,desc:'Aura: +60% dmg to towers'},
+  prism:{name:'Prism',color:'#eceff1',cost:80,dmg:6,rate:1.2,range:3.0,desc:'Chains to status foes'},
+};
+
+// ---- THEMES: canvas backdrop palettes (Neon default + Indie folk-pop) ----
+const THEMES={
+  neon:{cell:'#141d31',path:'#243152',grid:'#26304a',start:'#3ddc97',end:'#ef5350',rangeRgb:'61,220,151',hpBg:'#000'},
+  indie:{cell:'#fdeed0',path:'#f0c074',grid:'#d6a460',start:'#16a6a6',end:'#e5446d',rangeRgb:'229,68,109',hpBg:'#caa978'},
+};
+let theme='neon'; const TH=()=>THEMES[theme];
+function applyTheme(){ document.body.classList.toggle('indie',theme==='indie');
+  $('themeBtn').textContent='Theme: '+(theme==='neon'?'Neon':'Indie'); }
+
+let G; // game state
+let tutorialSeen=false; // show the guided run only once per page load
+const TUT_FROST=[3,2], TUT_CRUSHER=[4,2]; // suggested tutorial tiles (empty, near start)
+
+function newGame(){
+  G={energy:120,lives:20,wave:0,maxWave:15,phase:'draft',
+     towers:[],enemies:[],shots:[],floats:[],
+     spawnQueue:[],spawnTimer:0,sel:null,placing:null,speed:1,time:0,over:false,
+     draftPool:[],drafted:[],          // tower draft
+     dmgByType:{},resist:{},adaptName:'',
+     tut:0};                            // tutorial step (0 = off)
+  for(const k in TOWERS){ G.dmgByType[k]=0; G.resist[k]=0; }
+  selectTower(null); $('selActions').style.display='none';
+  $('waveBtn').disabled=true; $('waveBtn').textContent='Start Wave ▶';
+  if(!tutorialSeen){ startTutorial(); } else { startDraft(); }
+  A('game_start',{game:'quillstorm'});
+}
+
+// ---- ONBOARDING: non-blocking, learn-by-doing guided first run ----
+function startTutorial(){
+  // skip the draft on the very first run; hand the player a fixed, friendly loadout
+  G.drafted=['frost','crusher','spark'];
+  G.energy=160; G.phase='build'; $('waveBtn').disabled=true;
+  refreshShop(); updateHUD();
+  tutStep(1);
+}
+function tutStep(n){
+  G.tut=n; clearPulse();
+  const c=$('coach'), txt=$('coachTxt'), step=$('coachStep');
+  c.style.display='block';
+  const set=(html,label)=>{ txt.innerHTML=html; step.textContent=label; };
+  if(n===1){
+    set("Those moving dots are <b>enemies</b>. They march along the glowing path toward your base — you can't control them, only stop them.<br>Start by tapping the <b>Frost</b> tower on the right. 👉","Step 1 of 4");
+    pulseShop('frost');
+  } else if(n===2){
+    set("Now tap a <b>glowing tile</b> on the board to build your Frost there. Frost slows enemies and chills them.","Step 2 of 4");
+    // highlight handled on canvas (pulse rings)
+  } else if(n===3){
+    set("Nice. Frost alone is weak — its job is to set up a combo. Now add a <b>Crusher</b> on the other glowing tile. It hits chilled enemies <b>much</b> harder.","Step 3 of 4");
+    pulseShop('crusher');
+  } else if(n===4){
+    set("That's the whole game: weak towers, strong <b>combos</b>. Press <b>Start Wave</b> to send the first (slow, easy) enemies and watch your combo work.","Step 4 of 4");
+    $('waveBtn').disabled=false; $('waveBtn').classList.add('pulse');
+  }
+}
+function tutAdvance(action){
+  if(!G.tut) return;
+  if(G.tut===1 && action==='pick-frost') tutStep(2);
+  else if(G.tut===2 && action==='placed-frost') tutStep(3);
+  else if(G.tut===3 && action==='placed-crusher') tutStep(4);
+  else if(G.tut===4 && action==='wave-start'){ G.tut=5; clearPulse();
+    $('coachTxt').innerHTML="Watch the floating labels — <b>CHILL</b> then bonus damage. Survive this wave and you've got it!";
+    $('coachStep').textContent="Go!"; }
+}
+function tutFinish(){
+  tutorialSeen=true; G.tut=0; clearPulse();
+  $('coach').style.display='none';
+  A('tutorial_complete',{game:'quillstorm'});
+}
+function clearPulse(){
+  document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+}
+function pulseShop(key){
+  // pulse the matching shop card
+  [...$('shop').children].forEach(ch=>{ if(ch.querySelector('.nm')?.textContent===TOWERS[key].name) ch.classList.add('pulse'); });
+}
+$('coachSkip').onclick=()=>{ tutFinish(); if(G.phase==='build'){ $('waveBtn').disabled=false; } tip('Tutorial skipped. Build and start the wave.'); };
+
+// ---- TOWER DRAFT: pick 3 of 5 towers for this run ----
+function startDraft(){
+  // offer 4 random towers; player picks 3 (Amp always offered since it's support glue)
+  const keys=Object.keys(TOWERS).filter(k=>k!=='amp');
+  shuffle(keys);
+  G.draftPool=['amp',...keys.slice(0,3)]; // 4 options
+  G.drafted=[];
+  const grid=$('draftGrid'); grid.innerHTML='';
+  for(const key of G.draftPool){
+    const t=TOWERS[key];
+    const card=document.createElement('div'); card.className='draft-card';
+    card.innerHTML=`<div class="chip" style="background:${t.color};width:34px;height:34px"></div>
+      <div class="nm">${t.name}</div><div class="ds">${t.desc}</div>`;
+    card.onclick=()=>toggleDraft(key,card);
+    grid.appendChild(card);
+  }
+  $('draftConfirm').disabled=true; $('draftConfirm').textContent='Pick 3 towers';
+  $('draftOverlay').style.display='grid';
+}
+function toggleDraft(key,card){
+  const i=G.drafted.indexOf(key);
+  if(i>=0){ G.drafted.splice(i,1); card.classList.remove('sel'); }
+  else { if(G.drafted.length>=3){ return; } G.drafted.push(key); card.classList.add('sel'); }
+  const n=G.drafted.length;
+  $('draftConfirm').disabled = n!==3;
+  $('draftConfirm').textContent = n===3? 'Confirm loadout ▶' : `Pick ${3-n} more`;
+}
+$('draftConfirm').onclick=()=>{
+  $('draftOverlay').style.display='none';
+  G.phase='build'; $('waveBtn').disabled=false;
+  refreshShop(); updateHUD();
+  log('Loadout locked: '+G.drafted.map(k=>TOWERS[k].name).join(', ')+'. Place towers, then start the wave.');
+  tip('Each run drafts different towers — adapt your combo to what you got.');
+};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} }
+
+// ---- Shop UI ----
+function refreshShop(){
+  const shop=$('shop'); shop.innerHTML='';
+  const keys=(G&&G.drafted&&G.drafted.length)?G.drafted:Object.keys(TOWERS);
+  for(const key of keys){
+    const t=TOWERS[key];
+    const div=document.createElement('div');
+    div.className='tw'+(G&&G.placing===key?' sel':'')+(G&&G.energy<t.cost?' cant':'');
+    div.innerHTML=`<div class="chip" style="background:${t.color}"></div>
+      <div><div class="nm">${t.name}</div><div class="ds">${t.desc}</div></div>
+      <div class="pr">⚡${t.cost}</div>`;
+    div.onclick=()=>{ if(G.energy<t.cost){tip('Not enough Energy for '+t.name);return;} selectPlacing(key); };
+    shop.appendChild(div);
+  }
+  // keep tutorial guidance pulse alive across shop rebuilds
+  if(G&&G.tut===1) pulseShop('frost');
+  if(G&&G.tut===3) pulseShop('crusher');
+}
+function selectPlacing(key){ G.placing=(G.placing===key?null:key); G.sel=null; $('selActions').style.display='none'; refreshShop();
+  if(G.placing==='frost') tutAdvance('pick-frost'); }
+function selectTower(tw){
+  G.sel=tw;
+  $('selActions').style.display = tw? 'flex':'none';
+  if(tw){ G.placing=null; refreshShop();
+    const nextCost=upgradeCost(tw);
+    $('upBtn').textContent = tw.lvl>=3? 'Max Lvl' : `Upgrade ⚡${nextCost}`;
+    $('upBtn').disabled = tw.lvl>=3;
+    $('sellBtn').textContent = `Sell +⚡${Math.round(tw.spent*0.7)}`;
+  }
+}
+
+// ---- Placement ----
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect();
+  const x=(e.clientX-r.left)*(cv.width/r.width), y=(e.clientY-r.top)*(cv.height/r.height);
+  const c=Math.floor(x/TILE), rr=Math.floor(y/TILE);
+  if(c<0||c>=COLS||rr<0||rr>=ROWS) return;
+  // click existing tower?
+  const existing=G.towers.find(t=>t.c===c&&t.r===rr);
+  if(existing){ selectTower(existing); return; }
+  if(pathSet.has(c+','+rr)){ tip('Can\'t build on the path.'); return; }
+  if(!G.placing){ selectTower(null); return; }
+  const def=TOWERS[G.placing];
+  if(G.energy<def.cost){ tip('Not enough Energy.'); return; }
+  G.energy-=def.cost;
+  const placedKey=G.placing;
+  G.towers.push({key:placedKey,def,c,r:rr,x:c*TILE+TILE/2,y:rr*TILE+TILE/2,
+    lvl:1,spent:def.cost,cd:0});
+  updateHUD(); refreshShop();
+  tip(def.name+' placed.');
+  if(placedKey==='frost') tutAdvance('placed-frost');
+  if(placedKey==='crusher') tutAdvance('placed-crusher');
+});
+
+function upgradeCost(t){ return Math.round(t.def.cost*Math.pow(1.6,t.lvl)/5)*5; }
+$('upBtn').onclick=()=>{ const t=G.sel; if(!t||t.lvl>=3) return;
+  const cost=upgradeCost(t); if(G.energy<cost){tip('Not enough Energy to upgrade.');return;}
+  G.energy-=cost; t.spent+=cost; t.lvl++; selectTower(t); updateHUD();
+  tip(t.def.name+' → Lvl '+t.lvl); };
+$('sellBtn').onclick=()=>{ const t=G.sel; if(!t) return;
+  G.energy+=Math.round(t.spent*0.7); G.towers=G.towers.filter(x=>x!==t);
+  selectTower(null); updateHUD(); refreshShop(); tip('Tower sold.'); };
+
+// ---- Tower derived stats (with upgrades) ----
+function tdmg(t){ return t.def.dmg*Math.pow(1.3,t.lvl-1); }
+function trange(t){ return t.def.range*(1+0.1*(t.lvl-1))*TILE; }
+
+// ---- Amp aura check ----
+function ampMult(t){
+  let m=1;
+  for(const a of G.towers){ if(a.key!=='amp') continue;
+    const d=Math.hypot(a.x-t.x,a.y-t.y);
+    if(d<=trange(a)){ m*= (a.lvl>=3?1.9:1.6); }
+  }
+  return m;
+}
+
+// ---- Waves ----
+function buildWave(n){
+  const q=[]; const add=(type,count,gap)=>{ for(let i=0;i<count;i++) q.push({type,delay:gap}); };
+  if(n<=3){ add('runner',4+n*2,0.7); }
+  else if(n<=6){ add('runner',5,0.6); add('tank',1+ (n-3),1.2); add('runner',4,0.5); }
+  else if(n<=9){ add('runner',6,0.5); add('swarm',6,0.15); add('tank',2,1.1); add('swarm',6,0.15); }
+  else if(n<=12){ add('runner',5,0.5); add('shielded',2+(n-10),1.0); add('swarm',6,0.2); add('tank',2,1.1); }
+  else if(n<=14){ add('tank',3,1.0); add('shielded',3,0.9); add('runner',8,0.35); add('swarm',6,0.15);}
+  else { add('runner',6,0.4); add('tank',2,1.2); q.push({type:'boss',delay:2}); }
+  return q;
+}
+const ETYPES={
+  runner:{hp:8,speed:1.6,armor:0,bounty:2,leak:1,r:8,color:'#ff8a65'},
+  tank:{hp:60,speed:0.6,armor:0.5,bounty:6,leak:2,r:14,color:'#90a4ae'},
+  swarm:{hp:4,speed:1.0,armor:0,bounty:1,leak:1,r:6,color:'#ba68c8'},
+  shielded:{hp:30,speed:1.0,armor:0,bounty:5,leak:2,r:11,color:'#4db6ac',shield:true},
+  boss:{hp:600,speed:0.5,armor:0.3,bounty:60,leak:10,r:22,color:'#e53935',shield:false},
+};
+function startWave(){
+  if(G.phase!=='build'||G.over) return;
+  G.wave++;
+  const base=buildWave(G.wave);
+  const hpScale=Math.pow(1.12,G.wave-1), spScale=Math.pow(1.02,G.wave-1);
+  G.spawnQueue=base.map(s=>{const e=ETYPES[s.type];return{...s,e,hpScale,spScale};});
+  G.spawnTimer=0; G.phase='wave';
+  $('waveBtn').disabled=true; $('waveBtn').classList.remove('pulse'); updateHUD();
+  log('Wave '+G.wave+' incoming.');
+  tutAdvance('wave-start');
+}
+$('waveBtn').onclick=startWave;
+$('speedBtn').onclick=()=>{ G.speed=G.speed===1?2:(G.speed===2?3:1); $('speedBtn').textContent='Speed: '+G.speed+'×'; };
+$('themeBtn').onclick=()=>{ theme=(theme==='neon'?'indie':'neon'); applyTheme(); A('theme_changed',{theme:theme}); tip(theme==='neon'?'Style: Neon (default)':'Style: Indie — colourful, folk-pop inspired'); };
+
+function spawn(type,hpScale,spScale){
+  const e=ETYPES[type];
+  G.enemies.push({type,x:waypoints[0].x,y:waypoints[0].y,wp:1,
+    hp:e.hp*hpScale,maxhp:e.hp*hpScale,speed:e.speed*spScale,armor:e.armor,
+    bounty:e.bounty,leak:e.leak,r:e.r,color:e.color,
+    chill:0,charge:0,chillT:0,chargeT:0,slowT:0,shield:!!e.shield});
+}
+
+// ---- Damage with synergy ----
+function hit(en,raw,fromCrusher,srcKey){
+  if(en.shield){ return; } // immune until a status applied
+  let dmg=raw;
+  // ADAPTIVE: enemies resist the tower type you lean on most
+  if(srcKey && G.resist[srcKey]>0) dmg*=(1-G.resist[srcKey]);
+  // chill makes enemies take more damage
+  if(en.chill>0) dmg*=(1+0.15*en.chill);
+  if(fromCrusher&&en.chill>0) dmg*=1.5;
+  // armor
+  dmg*=(1-en.armor);
+  en.hp-=dmg;
+  if(srcKey) G.dmgByType[srcKey]=(G.dmgByType[srcKey]||0)+dmg;
+  return dmg;
+}
+function applyStatus(en,kind){
+  if(en.shield){ en.shield=false; float(en.x,en.y,'SHIELD DOWN','#4db6ac'); }
+  if(kind==='chill'){ en.chill=Math.min(3,en.chill+1); en.chillT=2.5; en.slowT=1.2; }
+  if(kind==='charge'){ en.charge=Math.min(3,en.charge+1); en.chargeT=2.5; }
+  if(en.chill>=3&&en.charge>=3){ shatter(en); }
+}
+function shatter(src){
+  src.chill=0;src.charge=0;
+  float(src.x,src.y,'SHATTER!','#3ddc97');
+  for(const en of G.enemies){
+    const d=Math.hypot(en.x-src.x,en.y-src.y);
+    if(d<=1.5*TILE){ en.hp-=40*(1-en.armor); }
+  }
+  for(let i=0;i<(LOW_END?6:14);i++) G.floats.push({x:src.x,y:src.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0.5,spark:true,color:'#3ddc97'});
+}
+
+// ---- Tower firing ----
+function fireTower(t,dt){
+  if(t.key==='amp') return;
+  t.cd-=dt; if(t.cd>0) return;
+  const rng=trange(t);
+  // target: furthest-along enemy in range
+  let best=null,bestWp=-1;
+  for(const en of G.enemies){ const d=Math.hypot(en.x-t.x,en.y-t.y);
+    if(d<=rng && en.wp>bestWp){ best=en; bestWp=en.wp; } }
+  if(!best) return;
+  t.cd=1/t.def.rate;
+  const dmg=tdmg(t)*ampMult(t);
+  if(t.key==='frost'){ hit(best,dmg,false,'frost'); applyStatus(best,'chill'); beam(t,best,t.def.color); }
+  else if(t.key==='spark'){ hit(best,dmg,false,'spark'); applyStatus(best,'charge'); beam(t,best,t.def.color); }
+  else if(t.key==='crusher'){ hit(best,dmg,true,'crusher'); beam(t,best,t.def.color,true); }
+  else if(t.key==='prism'){
+    hit(best,dmg,false,'prism'); beam(t,best,t.def.color);
+    // chain to all status-carrying enemies
+    let chained=0;
+    for(const en of G.enemies){ if(en===best) continue;
+      if(en.chill>0||en.charge>0){ const cd=(t.lvl>=3?1:0.6);
+        hit(en,dmg*cd,false,'prism'); beam(best,en,'#b3e5fc'); chained++; } }
+    if(chained>2) float(t.x,t.y-14,'CHAIN ×'+chained,'#b3e5fc');
+  }
+}
+
+// ---- visuals helpers ----
+function beam(a,b,color,thick){ G.shots.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,color,t:0.12,thick:!!thick}); }
+function float(x,y,txt,color){ G.floats.push({x,y,txt,color,t:0.9,vy:-30}); }
+function tip(s){ $('tip').textContent=s; }
+function log(s){ $('log').innerHTML=s; }
+
+// ---- main update ----
+// Detect under-resourced devices to cap frame rate (≤2GB RAM or ≤4 cores)
+const LOW_END=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+let running=true, lastFrame=0;
+function loop(now){
+  if(!running) return;
+  requestAnimationFrame(loop);
+  const active=(G.phase==='wave')||G.floats.length||G.shots.length;  // build phase renders slower
+  const fps=LOW_END?(active?30:15):(active?60:20);
+  if(lastFrame && now-lastFrame < 1000/fps - 1) return;
+  let dt=lastFrame?(now-lastFrame)/1000:0; lastFrame=now; if(dt>0.05)dt=0.05;
+  const steps=G.speed;
+  for(let s=0;s<steps;s++) if(!G.over) update(dt);
+  draw();
+}
+// Perf: pause the loop entirely when backgrounded (saves CPU/battery on low-end devices)
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ running=false; }
+  else if(!running){ running=true; lastFrame=0; requestAnimationFrame(loop); } });
+function update(dt){
+  G.time+=dt;
+  // spawning
+  if(G.phase==='wave'){
+    if(G.spawnQueue.length){
+      G.spawnTimer-=dt;
+      if(G.spawnTimer<=0){ const s=G.spawnQueue.shift(); spawn(s.type,s.hpScale,s.spScale);
+        G.spawnTimer=(G.spawnQueue[0]?G.spawnQueue[0].delay:0); }
+    } else if(G.enemies.length===0){
+      // wave cleared
+      const reward=20+G.wave*5; G.energy+=reward;
+      G.phase='build'; $('waveBtn').disabled=false; updateHUD(); refreshShop();
+      if(G.tut){ tutFinish(); float(330,200,'You\'ve got it!','#3ddc97'); }
+      if(G.wave>=G.maxWave){ win(); return; }
+      A('wave_cleared',{game:'quillstorm',wave:G.wave});
+      adapt();
+      log('Wave '+G.wave+' cleared! +⚡'+reward+'. Build, then start wave '+(G.wave+1)+'.'
+          +(G.adaptName?'<br><span style="color:#ef5350">Enemies are adapting to your '+G.adaptName+'.</span>':''));
+      tip(hintFor(G.wave+1));
+    }
+  }
+  // towers
+  for(const t of G.towers) fireTower(t,dt);
+  // enemies
+  for(const en of G.enemies){
+    // status decay
+    if(en.chillT>0){en.chillT-=dt; if(en.chillT<=0)en.chill=0;}
+    if(en.chargeT>0){en.chargeT-=dt; if(en.chargeT<=0)en.charge=0;}
+    let sp=en.speed; if(en.slowT>0){en.slowT-=dt; sp*=0.65;}
+    const wp=waypoints[en.wp];
+    if(wp){ const dx=wp.x-en.x,dy=wp.y-en.y,d=Math.hypot(dx,dy);
+      const mv=sp*TILE*dt*1.3;
+      if(d<=mv){ en.x=wp.x;en.y=wp.y;en.wp++; }
+      else{ en.x+=dx/d*mv; en.y+=dy/d*mv; }
+    } else { // leaked
+      G.lives-=en.leak; en.dead=true;
+      float(en.x,en.y,'-'+en.leak+'♥','#ef5350');
+      if(G.lives<=0){ G.lives=0; lose(); }
+    }
+  }
+  // deaths
+  for(const en of G.enemies){ if(en.hp<=0&&!en.dead){ en.dead=true; G.energy+=en.bounty; float(en.x,en.y,'+'+en.bounty,'#3ddc97'); } }
+  G.enemies=G.enemies.filter(e=>!e.dead);
+  // fx timers
+  for(const s of G.shots) s.t-=dt; G.shots=G.shots.filter(s=>s.t>0);
+  for(const f of G.floats){ f.t-=dt; if(f.vy)f.y+=f.vy*dt; if(f.spark){f.x+=f.vx*dt;f.y+=f.vy*dt;} }
+  G.floats=G.floats.filter(f=>f.t>0);
+  updateHUD();
+}
+// ---- ADAPTIVE ENEMIES: build resistance to the most-used tower type ----
+function adapt(){
+  // find damage leader this run
+  let leader=null,max=0;
+  for(const k in G.dmgByType){ if(k==='amp') continue; if(G.dmgByType[k]>max){max=G.dmgByType[k];leader=k;} }
+  if(!leader||max<=0){ G.adaptName=''; return; }
+  // raise resistance to leader, gently decay the rest (so switching combos pays off)
+  for(const k in G.resist){
+    if(k===leader) G.resist[k]=Math.min(0.5, G.resist[k]+0.12);
+    else G.resist[k]=Math.max(0, G.resist[k]-0.05);
+  }
+  G.adaptName = TOWERS[leader].name+' ('+Math.round(G.resist[leader]*100)+'% resist)';
+  // reset per-wave-ish tracking with decay so recent usage matters most
+  for(const k in G.dmgByType) G.dmgByType[k]*=0.4;
+}
+function hintFor(w){
+  if(w===4) return 'Tanks incoming — pair Frost with Crusher.';
+  if(w===7) return 'Swarms incoming — a Prism chains across them.';
+  if(w===10) return 'Shielded foes — they\'re immune until a status hits them.';
+  if(w===15) return 'BOSS next. Stack Chill + Charge for Shatter.';
+  return 'Bank Energy or reinforce your combo.';
+}
+
+// ---- draw ----
+function draw(){
+  const T=TH();
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // grid + path (filled cells + grid lines so the board reads clearly in both themes)
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=c*TILE,y=r*TILE;
+    ctx.fillStyle = pathSet.has(c+','+r)? T.path:T.cell;
+    ctx.fillRect(x,y,TILE,TILE);
+    ctx.strokeStyle=T.grid; ctx.lineWidth=1; ctx.strokeRect(x+0.5,y+0.5,TILE-1,TILE-1);
+  }
+  // start/end markers
+  ctx.fillStyle=T.start; ctx.globalAlpha=.5; ctx.fillRect(0,1*TILE+1,TILE-2,TILE-2);
+  ctx.fillStyle=T.end; ctx.fillRect(14*TILE+1,7*TILE+1,TILE-2,TILE-2); ctx.globalAlpha=1;
+  // amp auras
+  for(const t of G.towers){ if(t.key!=='amp')continue;
+    ctx.beginPath(); ctx.arc(t.x,t.y,trange(t),0,7); ctx.fillStyle='rgba(171,71,188,.10)'; ctx.fill();
+    ctx.strokeStyle='rgba(171,71,188,.4)'; ctx.stroke(); }
+  // selected range
+  if(G.sel){ ctx.beginPath(); ctx.arc(G.sel.x,G.sel.y,trange(G.sel),0,7);
+    ctx.strokeStyle='rgba('+T.rangeRgb+',.6)'; ctx.setLineDash([5,4]); ctx.stroke(); ctx.setLineDash([]); }
+  // tutorial tile highlight (pulsing ring on suggested build spot)
+  const tutTile = G.tut===2?TUT_FROST : (G.tut===3?TUT_CRUSHER:null);
+  if(tutTile){ const cx=tutTile[0]*TILE+TILE/2, cy=tutTile[1]*TILE+TILE/2;
+    const p=0.5+0.5*Math.sin(G.time*5);
+    ctx.strokeStyle='rgba('+T.rangeRgb+','+(0.5+0.4*p)+')'; ctx.lineWidth=3;
+    ctx.strokeRect(tutTile[0]*TILE+3,tutTile[1]*TILE+3,TILE-6,TILE-6);
+    ctx.beginPath(); ctx.arc(cx,cy,TILE*0.55+p*5,0,7); ctx.stroke(); ctx.lineWidth=1; }
+  // towers
+  for(const t of G.towers) drawTower(t);
+  // enemies
+  for(const en of G.enemies) drawEnemy(en);
+  // shots
+  for(const s of G.shots){ ctx.strokeStyle=s.color; ctx.globalAlpha=Math.min(1,s.t*7);
+    ctx.lineWidth=s.thick?4:2; ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke(); ctx.globalAlpha=1; ctx.lineWidth=1; }
+  // floats
+  ctx.textAlign='center'; ctx.font='bold 12px sans-serif';
+  for(const f of G.floats){ if(f.spark){ ctx.fillStyle=f.color; ctx.globalAlpha=Math.min(1,f.t*2);
+      ctx.fillRect(f.x-2,f.y-2,4,4); ctx.globalAlpha=1; continue; }
+    ctx.fillStyle=f.color; ctx.globalAlpha=Math.min(1,f.t); ctx.fillText(f.txt,f.x,f.y); ctx.globalAlpha=1; }
+}
+function drawTower(t){
+  const s=14, x=t.x,y=t.y, col=t.def.color;
+  ctx.fillStyle=col; ctx.strokeStyle='#0e1320'; ctx.lineWidth=2;
+  ctx.beginPath();
+  if(t.key==='frost'){ // hexagon
+    for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*s,y+Math.sin(a)*s);} ctx.closePath();
+  } else if(t.key==='spark'){ // triangle
+    ctx.moveTo(x,y-s);ctx.lineTo(x+s,y+s);ctx.lineTo(x-s,y+s);ctx.closePath();
+  } else if(t.key==='crusher'){ ctx.rect(x-s,y-s,s*2,s*2);
+  } else if(t.key==='amp'){ // diamond
+    ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();
+  } else { ctx.arc(x,y,s,0,7); }
+  ctx.fill(); ctx.stroke();
+  // level pips
+  if(t.lvl>1){ ctx.fillStyle='#0e1320'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.fillText(t.lvl,x,y+3.5); }
+}
+function drawEnemy(en){
+  // body
+  ctx.beginPath(); ctx.arc(en.x,en.y,en.r,0,7);
+  ctx.fillStyle = en.shield? '#26343a' : en.color; ctx.fill();
+  if(en.shield){ ctx.strokeStyle='#4db6ac'; ctx.lineWidth=2.5; ctx.stroke(); ctx.lineWidth=1; }
+  // status tint
+  if(en.chill>0){ ctx.beginPath(); ctx.arc(en.x,en.y,en.r+3,0,7); ctx.strokeStyle='rgba(79,195,247,'+(0.3+0.2*en.chill)+')'; ctx.lineWidth=2; ctx.stroke(); ctx.lineWidth=1; }
+  if(en.charge>0){ for(let i=0;i<en.charge;i++){ const a=G.time*6+i*2.1;
+      ctx.fillStyle='#ffd54f'; ctx.beginPath(); ctx.arc(en.x+Math.cos(a)*(en.r+5),en.y+Math.sin(a)*(en.r+5),2,0,7); ctx.fill(); } }
+  // hp bar
+  const w=en.r*2, h=3, p=en.hp/en.maxhp;
+  ctx.fillStyle=TH().hpBg; ctx.fillRect(en.x-w/2,en.y-en.r-7,w,h);
+  ctx.fillStyle=p>.5?'#3ddc97':(p>.25?'#ffd54f':'#ef5350'); ctx.fillRect(en.x-w/2,en.y-en.r-7,w*p,h);
+}
+
+// ---- HUD / end ----
+function updateHUD(){
+  $('hEnergy').textContent=Math.floor(G.energy);
+  $('hLives').textContent=G.lives;
+  $('hWave').textContent=G.wave+' / '+G.maxWave;
+  $('hEnemies').textContent=G.enemies.length+G.spawnQueue.length;
+  $('hPhase').textContent=G.phase==='wave'?'Wave':(G.phase==='draft'?'Draft':'Build');
+  $('hAdapt').textContent=G.adaptName||'—';
+  if(G.sel&&G.sel.lvl<3) $('upBtn').textContent='Upgrade ⚡'+upgradeCost(G.sel);
+}
+function win(){ G.over=true; A('run_end',{game:'quillstorm',result:'win',wave:G.wave,lives:G.lives}); const stars=G.lives>=18?'⭐⭐⭐':(G.lives>=10?'⭐⭐':'⭐');
+  banner('You held the line! '+stars,'Cleared all 15 waves with '+G.lives+' lives. In the real game this awards Cores + an optional rewarded ad to double them.'); }
+function lose(){ G.over=true; A('run_end',{game:'quillstorm',result:'lose',wave:G.wave}); banner('Overrun','You fell on wave '+G.wave+'. Here a rewarded-video "Continue" would revive you with partial lives — the top-earning ad placement.'); }
+function banner(title,text){ $('bTitle').textContent=title; $('bText').textContent=text; $('banner').style.display='grid'; }
+$('bBtn').onclick=()=>{ $('banner').style.display='none'; newGame(); };
+
+newGame();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
