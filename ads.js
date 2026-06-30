@@ -1,5 +1,5 @@
 /* ============================================================================
-   Monstrich Arcade — rewarded ads + consent (AdMob via @capacitor-community/admob)
+   Monstrich Medley — rewarded ads + consent (AdMob via @capacitor-community/admob)
    ----------------------------------------------------------------------------
    - Rewarded video only (the format you chose). Opt-in, never forced.
    - Handles UMP consent (EU/UK/CH) on first launch.

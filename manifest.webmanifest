@@ -1,12 +1,12 @@
 {
-  "name": "Monstrich Arcade",
+  "name": "Monstrich Medley",
   "short_name": "Monstrich",
   "description": "Quick, clever, beautiful games — Quillstorm tower defense and Reroute path puzzles.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#0c1018",
-  "theme_color": "#0c1018",
+  "background_color": "#f1e1c4",
+  "theme_color": "#f1e1c4",
   "categories": ["games"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

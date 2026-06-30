@@ -1,5 +1,5 @@
 /* ============================================================================
-   Monstrich Arcade — analytics + error layer (drop-in)
+   Monstrich Medley — analytics + error layer (drop-in)
    ----------------------------------------------------------------------------
    - Works on the WEB build and inside CAPACITOR (Android/iOS) with one API.
    - SAFELY NO-OPS until you supply keys: every call is wrapped in try/catch and

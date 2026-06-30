@@ -1,5 +1,5 @@
 /* ============================================================================
-   Monstrich Arcade — central runtime config
+   Monstrich Medley — central runtime config
    ----------------------------------------------------------------------------
    These are CLIENT identifiers and are safe to ship in the app / commit to a
    PRIVATE repo (AdMob unit IDs and Firebase web config are public by design;

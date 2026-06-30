@@ -3,71 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Monstrich Arcade</title>
-<meta name="theme-color" content="#0c1018">
+<title>Monstrich Medley</title>
+<meta name="theme-color" content="#f1e1c4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Monstrich">
 <style>
-  :root{--bg:#0c1018;--panel:#161d2c;--ink:#e9eef7;--muted:#8593ad;--accent:#36e0c0;--td:#3ddc97;--rr:#36e0c0;}
+  /* Savanna (light, default) */
+  :root{--bg:#f1e1c4;--bgtop:#fff6e3;--panel:#fbf2dd;--ink:#4a3520;--muted:#9b7d54;--accent:#d2691e;--td:#2a9d8f;--rr:#b5562f;--line:rgba(74,48,21,.14);--soon:#b39a70;--onAccent:#fff8ec;}
+  /* Meadow (dark) */
+  body.dark{--bg:#0c241c;--bgtop:#16402f;--panel:#15392d;--ink:#eef0d9;--muted:#9bb6a3;--accent:#e3b23c;--td:#7fcaa8;--rr:#d36b4b;--line:rgba(255,255,255,.09);--soon:#3a5a4c;--onAccent:#0c241c;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#15203a,#0c1018);
-    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);}
-  .wrap{max-width:560px;margin:0 auto;padding:28px 20px 40px;}
-  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;}
-  h1{font-size:22px;letter-spacing:3px;margin:0;}
-  .cores{background:var(--panel);border-radius:20px;padding:7px 14px;font-weight:700;font-size:14px;}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,var(--bgtop),var(--bg));color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .25s,color .25s;}
+  .wrap{max-width:560px;margin:0 auto;padding:24px 20px 40px;}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
+  .mascot{width:46px;height:52px;flex:0 0 auto;}
+  .wm .n{font-size:22px;font-weight:800;color:var(--ink);display:block;line-height:1;}
+  .wm .d{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);display:block;margin-top:3px;}
+  .tbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto;}
+  .cores{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px;flex:0 0 auto;}
   .cores span{color:var(--accent);}
-  .games{display:grid;gap:16px;}
-  .card{position:relative;display:block;text-decoration:none;color:inherit;background:var(--panel);
-    border-radius:16px;padding:20px;overflow:hidden;transition:transform .08s;border:1px solid #1e2740;}
+  .games{display:grid;gap:15px;}
+  .card{position:relative;display:block;text-decoration:none;color:inherit;background:var(--panel);border-radius:16px;padding:20px;overflow:hidden;transition:transform .08s;border:1px solid var(--line);}
   .card:active{transform:scale(.985);}
-  .card h2{margin:0 0 4px;font-size:19px;letter-spacing:1px;}
-  .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;max-width:78%;}
-  .play{position:absolute;right:18px;bottom:18px;background:var(--accent);color:#04231d;font-weight:800;
-    border-radius:20px;padding:9px 18px;font-size:14px;}
-  .art{position:absolute;right:-10px;top:-10px;width:120px;height:120px;opacity:.25;}
-  .soon{filter:grayscale(.6);opacity:.7;}
-  .soon .play{background:#33405c;color:var(--muted);}
-  .foot{margin-top:26px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6;}
+  .card h2{margin:0 0 4px;font-size:19px;letter-spacing:.5px;}
+  .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;max-width:80%;}
+  .play{position:absolute;right:18px;bottom:18px;background:var(--accent);color:var(--onAccent);font-weight:800;border-radius:20px;padding:9px 18px;font-size:14px;}
+  .art{position:absolute;right:-8px;top:-8px;width:118px;height:118px;opacity:.22;}
+  .soon{opacity:.72;}
+  .soon .play{background:transparent;border:1px solid var(--soon);color:var(--muted);}
+  .foot{margin-top:24px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6;}
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>MONSTRICH</h1>
-      <div class="cores">◆ <span id="cores">0</span> cores</div>
+      <div class="brand">
+        <span class="mascot"><svg viewBox="0 0 200 224" xmlns="http://www.w3.org/2000/svg" aria-label="Monstrich mascot"><g stroke="#b56a2e" stroke-width="7" stroke-linecap="round" fill="none"><line x1="86" y1="182" x2="80" y2="206"/><line x1="114" y1="182" x2="120" y2="206"/><path d="M80 206 l-9 7 M80 206 l1 10 M80 206 l10 7"/><path d="M120 206 l-9 7 M120 206 l-1 10 M120 206 l10 7"/></g><ellipse cx="100" cy="132" rx="52" ry="54" fill="#e08a3e"/><ellipse cx="100" cy="142" rx="35" ry="38" fill="#f6c389"/><path d="M52 120 q-16 16 2 38 q10 -4 14 -20z" fill="#cf7a30"/><path d="M112 92 q-10 -34 22 -52" fill="none" stroke="#e08a3e" stroke-width="20" stroke-linecap="round"/><circle cx="140" cy="40" r="22" fill="#e08a3e"/><g stroke="#cf7a30" stroke-width="5" stroke-linecap="round"><line x1="138" y1="20" x2="133" y2="5"/><line x1="143" y1="19" x2="147" y2="4"/><line x1="140" y1="19" x2="140" y2="3"/></g><path d="M158 34 l30 7 -30 9z" fill="#f4a020"/><path d="M158 43 l26 6 -26 5z" fill="#d8821a"/><path d="M160 49 l3 9 4 -8z" fill="#fff"/><circle cx="136" cy="36" r="10" fill="#fff"/><circle cx="139" cy="38" r="5.4" fill="#26190f"/><circle cx="141" cy="35.6" r="1.8" fill="#fff"/><path d="M124 22 q8 -4 16 0" fill="none" stroke="#cf7a30" stroke-width="3" stroke-linecap="round"/><circle cx="121" cy="46" r="5" fill="#e8718f" opacity="0.45"/></svg></span>
+        <span class="wm"><span class="n">Monstrich</span><span class="d">Medley</span></span>
+      </div>
+      <button class="tbtn" id="themeBtn" aria-label="Toggle theme">☀ Savanna</button>
+      <div class="cores">◆ <span id="cores">0</span></div>
     </div>
 
     <div class="games">
       <a class="card" href="quillstorm.html">
-        <svg class="art" viewBox="0 0 100 100"><rect x="30" y="30" width="40" height="40" fill="#ef5350"/><polygon points="50,12 62,34 38,34" fill="#ffd54f"/></svg>
+        <svg class="art" viewBox="0 0 100 100"><rect x="30" y="36" width="38" height="38" rx="6" fill="var(--rr)"/><polygon points="50,14 65,42 35,42" fill="var(--accent)"/><circle cx="76" cy="30" r="9" fill="var(--td)"/></svg>
         <h2 style="color:var(--td)">Quillstorm</h2>
-        <p>Weak towers, powerful combos. Chain frost, spark and crush to hold the line across 15 waves.</p>
+        <p>Weak towers, powerful combos. Chain frost, spark and crush to hold the line across escalating waves.</p>
         <span class="play">Play ▶</span>
       </a>
 
       <a class="card" href="reroute.html">
-        <svg class="art" viewBox="0 0 100 100"><path d="M10 30 Q50 30 50 70 Q50 90 90 90" stroke="#36e0c0" stroke-width="8" fill="none" stroke-linecap="round"/></svg>
+        <svg class="art" viewBox="0 0 100 100"><path d="M10 30 Q50 30 50 70 Q50 90 90 90" stroke="var(--rr)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="10" cy="30" r="7" fill="var(--accent)"/><circle cx="90" cy="90" r="7" fill="var(--td)"/></svg>
         <h2 style="color:var(--rr)">Reroute</h2>
-        <p>Build the road under your traveler. Lay path tiles, grab gems, and outlast the spreading voids.</p>
+        <p>Build the road under your traveller. Lay path tiles, grab gems, and outlast the spreading voids.</p>
         <span class="play">Play ▶</span>
       </a>
 
       <div class="card soon">
         <h2>Petalform</h2>
-        <p>Coming soon — draft and place shapes to build scoring patterns. Unlocks as the arcade grows.</p>
+        <p>Coming soon — draft and place shapes to build scoring patterns. Grows with the medley.</p>
         <span class="play">Soon</span>
       </div>
     </div>
 
     <div class="foot">
-      One account · one ◆ Cores wallet across all games.<br>
+      One ◆ Cores wallet across every game.<br>
       Watch a quick ad to continue runs or double your cores.
     </div>
   </div>
@@ -76,27 +84,29 @@
 <script src="analytics.js"></script>
 <script src="ads.js"></script>
 <script>
-  var C = window.CONFIG || { debug: true, admob: {} };
-  // Initialize analytics/error layer (safe no-op until real keys are in config.js).
-  if (window.Analytics) Analytics.init({ firebase: !!C.firebase, sentry: !!C.sentryDsn, debug: C.debug });
-  // Initialize ads + UMP consent (simulated on web; real rewarded ads on device).
-  if (window.Ads) Ads.init(C.admob || {});
+  // Theme — shared across the medley via localStorage 'mm_theme'. Default: Savanna (light).
+  (function(){ try{ if(localStorage.getItem('mm_theme')==='meadow') document.body.classList.add('dark'); }catch(e){} })();
+  function applyThemeMeta(){ var dark=document.body.classList.contains('dark');
+    document.querySelector('meta[name=theme-color]').setAttribute('content',dark?'#0c241c':'#f1e1c4');
+    document.getElementById('themeBtn').textContent=dark?'☾ Meadow':'☀ Savanna'; }
+  applyThemeMeta();
+  document.getElementById('themeBtn').onclick=function(){
+    var dark=document.body.classList.toggle('dark');
+    try{localStorage.setItem('mm_theme',dark?'meadow':'savanna');}catch(e){}
+    applyThemeMeta(); if(window.Analytics)Analytics.track('theme_changed',{theme:dark?'meadow':'savanna'}); };
 
-  // Track which game each session opens (drives the A/B demographic comparison).
+  var C = window.CONFIG || { debug: true, admob: {} };
+  if (window.Analytics) Analytics.init({ firebase: !!C.firebase, sentry: !!C.sentryDsn, debug: C.debug });
+  if (window.Ads) Ads.init(C.admob || {});
   document.querySelectorAll('a.card').forEach(function (a) {
     a.addEventListener('click', function () {
       var game = (a.getAttribute('href') || '').replace('.html', '');
       if (window.Analytics) Analytics.track(Analytics.EVENTS.GAME_START, { game: game });
     });
   });
-
-  // Shared Cores wallet across games (simple local store for the prototype shell).
-  // In production this syncs to a tiny backend so progress follows the player.
   function getCores(){ try { return parseInt(localStorage.getItem('arcade_cores')||'0',10); } catch(e){ return 0; } }
   document.getElementById('cores').textContent = getCores();
 
-  // PWA: register the service worker for offline + installability.
-  // Skip inside the Capacitor native app (assets are already bundled there).
   var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (!isNative && 'serviceWorker' in navigator) {
     window.addEventListener('load', function(){ navigator.serviceWorker.register('service-worker.js').catch(function(){}); });

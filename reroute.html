@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reroute — Prototype</title>
 <style>
-  :root{--bg:#0c1018;--panel:#161d2c;--ink:#e9eef7;--muted:#8593ad;--accent:#36e0c0;
-        --tile:#3a5a8c;--trail:#36e0c0;--gem:#ffd54f;--void:#e0467a;--token:#ffffff;
-        --board:#0f1626;--slotBorder:#243250;--btnAlt:#26334f;--onAccent:#04231d;}
-  body.indie{--bg:#fff3dc;--panel:#ffffff;--ink:#3b2a20;--muted:#9c8466;--accent:#e5446d;
-        --tile:#cba56e;--trail:#16a6a6;--gem:#f2a516;--void:#8e44ad;--token:#e5446d;
-        --board:#f7e4be;--slotBorder:#e7cfa1;--btnAlt:#f4dcb0;--onAccent:#ffffff;}
+  /* Savanna — light (default) */
+  :root{--bg:#f1e1c4;--panel:#fbf2dd;--ink:#4a3520;--muted:#9b7d54;--accent:#d2691e;
+        --tile:#cba56e;--trail:#2a9d8f;--gem:#d2691e;--void:#b5562f;--token:#4a3520;
+        --board:#f6ead0;--slotBorder:#e7cfa1;--btnAlt:#efe0bd;--onAccent:#fff8ec;}
+  /* Meadow — dark */
+  body.indie{--bg:#0c241c;--panel:#15392d;--ink:#eef0d9;--muted:#9bb6a3;--accent:#e3b23c;
+        --tile:#3f7d64;--trail:#7fcaa8;--gem:#e3b23c;--void:#d36b4b;--token:#eef0d9;
+        --board:#15392d;--slotBorder:#2a5848;--btnAlt:#1f4636;--onAccent:#0c241c;}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
   body{background-image:radial-gradient(rgba(120,150,200,.06) 1.3px,transparent 1.4px);background-size:15px 15px;background-attachment:fixed;}
@@ -176,7 +178,7 @@
         <button class="btn alt" id="rotBtn">Rotate ⟳</button>
         <button class="btn alt" id="redrawBtn">New hand ▶ (ad)</button>
       </div>
-      <div class="btns"><button class="btn alt" id="themeBtn" style="flex:1">Theme: Neon</button></div>
+      <div class="btns"><button class="btn alt" id="themeBtn" style="flex:1">☀ Savanna</button></div>
       <div class="tip" id="tip"></div>
       <div class="log" id="log">Pick a tile, then tap the glowing cell to lay it. Your traveler follows the path you build.</div>
       <div class="legend">
@@ -221,18 +223,19 @@ function randTile(){ const p=[0,1,2,3,4,5,6,7];
   const c=new Array(8); for(let i=0;i<8;i+=2){c[p[i]]=p[i+1];c[p[i+1]]=p[i];} return c; }
 function rotate(c,t){ const n=new Array(8); for(let p=0;p<8;p++) n[(p+2*t)%8]=(c[p]+2*t)%8; return n; }
 
-// ---- THEMES: canvas palettes (Neon default + Indie folk-pop) ----
+// ---- THEMES: Savanna (light, default) + Meadow (dark) canvas palettes ----
 const THEMES={
-  neon:{cellBg:'#111a2b',grid:'#1d2942',voidFill:'rgba(224,70,122,.18)',voidStroke:'rgba(224,70,122,.8)',
-        gem:'#ffd54f',trail:'#36e0c0',tileBase:'#3a5a8c',accentRgb:'54,224,192',
-        token:'#ffffff',tokenRingRgb:'255,255,255',float:'#ffd54f',miniBase:'#5a7bb0'},
-  indie:{cellBg:'#fdeed0',grid:'#d6a460',voidFill:'rgba(142,68,173,.16)',voidStroke:'rgba(142,68,173,.9)',
-        gem:'#f2a516',trail:'#16a6a6',tileBase:'#c98f4e',accentRgb:'229,68,109',
-        token:'#e5446d',tokenRingRgb:'229,68,109',float:'#f2a516',miniBase:'#c98f4e'},
+  neon:{cellBg:'#f6ead0',grid:'rgba(90,58,25,0.18)',voidFill:'rgba(181,86,47,.16)',voidStroke:'rgba(181,86,47,.85)',
+        gem:'#d2691e',trail:'#2a9d8f',tileBase:'#cba56e',accentRgb:'42,157,143',
+        token:'#4a3520',tokenRingRgb:'74,53,32',float:'#c75a17',miniBase:'#cba56e'},
+  indie:{cellBg:'#15392d',grid:'rgba(255,255,255,0.14)',voidFill:'rgba(211,107,75,.18)',voidStroke:'rgba(211,107,75,.9)',
+        gem:'#e3b23c',trail:'#7fcaa8',tileBase:'#3f7d64',accentRgb:'127,202,168',
+        token:'#eef0d9',tokenRingRgb:'238,240,217',float:'#e3b23c',miniBase:'#3f7d64'},
 };
-let theme='neon'; const TH=()=>THEMES[theme];
+// theme keys kept internally as neon=Savanna(light,default)/indie=Meadow(dark); shared via localStorage 'mm_theme'
+let theme=(()=>{try{return localStorage.getItem('mm_theme')==='meadow'?'indie':'neon';}catch(e){return 'neon';}})(); const TH=()=>THEMES[theme];
 function applyTheme(){ document.body.classList.toggle('indie',theme==='indie');
-  $('themeBtn').textContent='Theme: '+(theme==='neon'?'Neon':'Indie');
+  $('themeBtn').textContent=(theme==='neon'?'☀ Savanna':'☾ Meadow');
   if(G) renderHand(); }
 
 let G, best=0, tutSeen=false;
@@ -341,7 +344,7 @@ $('bRevive').onclick=()=>{ // rewarded-ad revive: watch ad, then undo the fatal 
 $('rotBtn').onclick=()=>{ if(G.sel===null){tip('Pick a tile first, then rotate.');return;} G.rot=(G.rot+1)%4; renderHand(); };
 $('redrawBtn').onclick=()=>{ if(G.over)return; G.hand=[randTile(),randTile(),randTile()]; G.sel=null;G.rot=0; renderHand();
   tip('Fresh hand (this would be a rewarded ad).'); };
-$('themeBtn').onclick=()=>{ theme=(theme==='neon'?'indie':'neon'); applyTheme(); A('theme_changed',{theme:theme}); tip('Style: '+(theme==='neon'?'Neon (default)':'Indie — colourful, folk-pop inspired')); };
+$('themeBtn').onclick=()=>{ theme=(theme==='neon'?'indie':'neon'); try{localStorage.setItem('mm_theme',theme==='indie'?'meadow':'savanna');}catch(e){} applyTheme(); A('theme_changed',{theme:theme}); tip('Theme: '+(theme==='neon'?'Savanna (warm light)':'Meadow (dark)')); };
 
 // ---- onboarding ----
 function startTut(){ G.tut=1; tutStep(); }
@@ -431,6 +434,7 @@ function draw(time){
   for(const f of G.floats){ ctx.globalAlpha=Math.min(1,f.t); ctx.fillStyle=T.float; ctx.fillText(f.txt,f.x,f.y); ctx.globalAlpha=1; }
 }
 
+applyTheme();
 newGame();
 requestAnimationFrame(loop);
 })();

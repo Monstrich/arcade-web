@@ -1,4 +1,4 @@
-/* Monstrich Arcade — service worker for offline, installable PWA play.
+/* Monstrich Medley — service worker for offline, installable PWA play.
    Cache-first for the (fully self-contained) app shell + games. Bump CACHE
    when any precached file changes so clients pick up the new version. */
 const CACHE = 'monstrich-arcade-v2';

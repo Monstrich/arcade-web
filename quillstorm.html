@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quillstorm — Prototype</title>
 <style>
+  /* Savanna — light (default) */
   :root{
-    --bg:#0e1320; --panel:#171f33; --ink:#e8edf7; --muted:#8a97b3;
-    --frost:#4fc3f7; --spark:#ffd54f; --crusher:#ef5350; --amp:#ab47bc; --prism:#eceff1;
-    --accent:#3ddc97; --grid:#1c2740; --path:#243152;
-    --btnAlt:#26334f; --card:#10182a; --cardBorder:#26334f; --cardSel:#14241d; --onAccent:#06231a;
+    --bg:#f1e1c4; --panel:#fbf2dd; --ink:#4a3520; --muted:#9b7d54;
+    --frost:#2a9d8f; --spark:#c98a18; --crusher:#c75a17; --amp:#9b6bbf; --prism:#7a6048;
+    --accent:#d2691e; --grid:#f6ead0; --path:#d3a86c;
+    --btnAlt:#efe0bd; --card:#fff8ea; --cardBorder:#e7cfa1; --cardSel:#f3e2c0; --onAccent:#fff8ec;
   }
+  /* Meadow — dark */
   body.indie{
-    --bg:#fff3dc; --panel:#ffffff; --ink:#3b2a20; --muted:#9c8466;
-    --accent:#e5446d; --grid:#f7e4be; --path:#ecca97;
-    --btnAlt:#f4dcb0; --card:#fff8ea; --cardBorder:#e7cfa1; --cardSel:#fde2c0; --onAccent:#ffffff;
+    --bg:#0c241c; --panel:#15392d; --ink:#eef0d9; --muted:#9bb6a3;
+    --frost:#7fcaa8; --spark:#e3b23c; --crusher:#d36b4b; --amp:#b08be0; --prism:#cfe0c8;
+    --accent:#e3b23c; --grid:#15392d; --path:#52977a;
+    --btnAlt:#1f4636; --card:#15392d; --cardBorder:#2a5848; --cardSel:#1d4537; --onAccent:#0c241c;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
@@ -202,7 +205,7 @@
       <button class="btn" id="waveBtn">Start Wave ▶</button>
       <button class="btn alt" id="clearBtn">Clear Towers ↺</button>
       <button class="btn alt" id="speedBtn">Speed: 1×</button>
-      <button class="btn alt" id="themeBtn">Theme: Neon</button>
+      <button class="btn alt" id="themeBtn">☀ Savanna</button>
       <div class="tip" id="tip"></div>
       <div class="log" id="log">Pick a tower, click an empty tile to place it, then start the wave.</div>
       <div class="legend">
@@ -290,21 +293,23 @@ setArena(0); // default until the first game starts
 
 // ---- Tower definitions ----
 const TOWERS={
-  frost:{name:'Frost',color:'#4fc3f7',cost:40,dmg:2,rate:1.0,range:2.5,desc:'Slow + Chill stacks'},
-  spark:{name:'Spark',color:'#ffd54f',cost:30,dmg:4,rate:2.5,range:2.0,desc:'Charge stacks, fast'},
-  crusher:{name:'Crusher',color:'#ef5350',cost:70,dmg:30,rate:0.5,range:2.0,desc:'Heavy, +vs Chilled'},
-  amp:{name:'Amp',color:'#ab47bc',cost:60,dmg:0,rate:0,range:1.5,desc:'Aura: +60% dmg to towers'},
-  prism:{name:'Prism',color:'#eceff1',cost:80,dmg:6,rate:1.2,range:3.0,desc:'Chains to status foes'},
+  frost:{name:'Frost',color:'#2a9d8f',cost:40,dmg:2,rate:1.0,range:2.5,desc:'Slow + Chill stacks'},
+  spark:{name:'Spark',color:'#e0a017',cost:30,dmg:4,rate:2.5,range:2.0,desc:'Charge stacks, fast'},
+  crusher:{name:'Crusher',color:'#c0492e',cost:70,dmg:30,rate:0.5,range:2.0,desc:'Heavy, +vs Chilled'},
+  amp:{name:'Amp',color:'#9b6bbf',cost:60,dmg:0,rate:0,range:1.5,desc:'Aura: +60% dmg to towers'},
+  prism:{name:'Prism',color:'#b9c4cf',cost:80,dmg:6,rate:1.2,range:3.0,desc:'Chains to status foes'},
 };
 
 // ---- THEMES: canvas backdrop palettes (Neon default + Indie folk-pop) ----
+// Savanna (light) + Meadow (dark) board palettes — soft grid, high-contrast lane (brand directive)
 const THEMES={
-  neon:{cell:'#141d31',path:'#243152',grid:'#26304a',start:'#3ddc97',end:'#ef5350',rangeRgb:'61,220,151',hpBg:'#000'},
-  indie:{cell:'#fdeed0',path:'#f0c074',grid:'#d6a460',start:'#16a6a6',end:'#e5446d',rangeRgb:'229,68,109',hpBg:'#caa978'},
+  neon:{cell:'#f6ead0',path:'#d3a86c',grid:'rgba(90,58,25,0.18)',start:'#2a9d8f',end:'#c75a17',rangeRgb:'210,105,30',hpBg:'#caa07a'},
+  indie:{cell:'#15392d',path:'#52977a',grid:'rgba(255,255,255,0.14)',start:'#bfe9d2',end:'#f3b53a',rangeRgb:'127,202,168',hpBg:'#0c2018'},
 };
-let theme='neon'; const TH=()=>THEMES[theme];
+// theme keys kept internally as neon=Savanna(light,default) / indie=Meadow(dark); shared via localStorage 'mm_theme'
+let theme=(()=>{try{return localStorage.getItem('mm_theme')==='meadow'?'indie':'neon';}catch(e){return 'neon';}})(); const TH=()=>THEMES[theme];
 function applyTheme(){ document.body.classList.toggle('indie',theme==='indie');
-  $('themeBtn').textContent='Theme: '+(theme==='neon'?'Neon':'Indie'); }
+  $('themeBtn').textContent=(theme==='neon'?'☀ Savanna':'☾ Meadow'); }
 
 let G; // game state
 let tutorialSeen=(()=>{try{return localStorage.getItem('qs_tut_seen')==='1';}catch(e){return false;}})(); // persisted — guided run shows only once ever
@@ -521,7 +526,7 @@ function startWave(){
 }
 $('waveBtn').onclick=startWave;
 $('speedBtn').onclick=()=>{ G.speed=G.speed===1?2:(G.speed===2?3:1); $('speedBtn').textContent='Speed: '+G.speed+'×'; };
-$('themeBtn').onclick=()=>{ theme=(theme==='neon'?'indie':'neon'); applyTheme(); A('theme_changed',{theme:theme}); tip(theme==='neon'?'Style: Neon (default)':'Style: Indie — colourful, folk-pop inspired'); };
+$('themeBtn').onclick=()=>{ theme=(theme==='neon'?'indie':'neon'); try{localStorage.setItem('mm_theme',theme==='indie'?'meadow':'savanna');}catch(e){} applyTheme(); A('theme_changed',{theme:theme}); tip(theme==='neon'?'Theme: Savanna (warm light)':'Theme: Meadow (dark)'); };
 
 function spawn(type,hpScale,spScale){
   const e=ETYPES[type];
@@ -773,6 +778,7 @@ function lose(){ G.over=true; A('run_end',{game:'quillstorm',result:'lose',wave:
 function banner(title,text){ $('bTitle').textContent=title; $('bText').textContent=text; $('banner').style.display='grid'; }
 $('bBtn').onclick=()=>{ $('banner').style.display='none'; newGame(); };
 
+applyTheme();
 newGame();
 requestAnimationFrame(loop);
 })();
